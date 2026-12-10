@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: insight360-postgres
+    environment:
+      POSTGRES_DB: insight360
+      POSTGRES_USER: insight360
+      POSTGRES_PASSWORD: insight360_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./sql/views_readonly.sql:/docker-entrypoint-initdb.d/02_views_readonly.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U insight360 -d insight360"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: insight360-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://insight360:insight360_pass@postgres:5432/insight360
+      AI_READONLY_DATABASE_URL: postgresql+psycopg://insight360_ai_ro:CHANGE_ME_IN_ENV@postgres:5432/insight360
+      LLM_PROVIDER: ${LLM_PROVIDER:-fallback}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: insight360-frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+
+volumes:
+  pgdata:
