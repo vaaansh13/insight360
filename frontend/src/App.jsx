@@ -27,10 +27,15 @@ export default function App() {
   if (!tokenState) {
     return (
       <div className="login-wrap">
-        <form className="card login-card" onSubmit={handleLogin}>
-          <h1>Insight360</h1>
-          <p>Meridian Financial Group — Enterprise Intelligence</p>
-          <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" />
+        <form className="login-card" onSubmit={handleLogin}>
+          <div className="brand-row">
+            <div className="brand-mark">I3</div>
+            <div>
+              <div style={{ fontWeight: 700, fontSize: "1.05rem" }}>Insight360</div>
+              <div style={{ fontSize: "0.76rem", color: "#64748b" }}>Meridian Financial Group · Workspace</div>
+            </div>
+          </div>
+          <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Corporate Email" />
           <input
             type="password"
             value={password}
@@ -38,46 +43,69 @@ export default function App() {
             placeholder="Password"
           />
           {authError && <div className="error">{authError}</div>}
-          <button type="submit">Sign In</button>
+          <button className="btn primary" type="submit">Continue to Workspace</button>
         </form>
       </div>
     );
   }
 
   return (
-    <div className="app-shell">
-      <header className="topbar">
-        <div className="brand">Insight360</div>
-        <nav>
-          <button className={tab === "dashboard" ? "active" : ""} onClick={() => setTab("dashboard")}>
-            Executive Dashboard
+    <div className="shell">
+      <aside className="sidebar">
+        <div>
+          <div className="brand-block">
+            <div className="brand-row">
+              <div className="brand-mark">I3</div>
+              <div className="brand-title">Insight360</div>
+            </div>
+            <div className="brand-sub">Meridian Financial</div>
+          </div>
+          <div className="nav-label">Intelligence</div>
+          <nav className="nav">
+            <button className={tab === "dashboard" ? "active" : ""} onClick={() => setTab("dashboard")}>
+              Executive Overview
+            </button>
+            <button className={tab === "churn" ? "active" : ""} onClick={() => setTab("churn")}>
+              Customer Intelligence
+            </button>
+            <button className={tab === "anomalies" ? "active" : ""} onClick={() => setTab("anomalies")}>
+              Anomaly Monitoring
+            </button>
+            <button className={tab === "assistant" ? "active" : ""} onClick={() => setTab("assistant")}>
+              Query Copilot
+            </button>
+          </nav>
+        </div>
+        <div className="sidebar-foot">
+          <div className="env-pill">
+            <span><span className="dot" />Ledger Active</span>
+            <span className="mono">INR</span>
+          </div>
+          <button
+            className="btn ghost"
+            onClick={() => {
+              setToken("");
+              setTokenState("");
+            }}
+          >
+            Sign Out
           </button>
-          <button className={tab === "churn" ? "active" : ""} onClick={() => setTab("churn")}>
-            Customer Intelligence
-          </button>
-          <button className={tab === "anomalies" ? "active" : ""} onClick={() => setTab("anomalies")}>
-            Transaction Monitoring
-          </button>
-          <button className={tab === "assistant" ? "active" : ""} onClick={() => setTab("assistant")}>
-            AI Assistant
-          </button>
-        </nav>
-        <button
-          className="logout"
-          onClick={() => {
-            setToken("");
-            setTokenState("");
-          }}
-        >
-          Sign Out
-        </button>
-      </header>
-      <main>
-        {tab === "dashboard" && <DashboardPage />}
-        {tab === "churn" && <CustomerIntelligencePage />}
-        {tab === "anomalies" && <AnomalyPage />}
-        {tab === "assistant" && <AssistantPage />}
-      </main>
+        </div>
+      </aside>
+      <div className="workspace">
+        <header className="topbar">
+          <div className="topbar-left">
+            <span className="topbar-title">Insight360 Workspace</span>
+            <span className="currency-tag">INR · ₹</span>
+          </div>
+        </header>
+        <main>
+          {tab === "dashboard" && <DashboardPage />}
+          {tab === "churn" && <CustomerIntelligencePage />}
+          {tab === "anomalies" && <AnomalyPage />}
+          {tab === "assistant" && <AssistantPage />}
+        </main>
+      </div>
     </div>
   );
 }

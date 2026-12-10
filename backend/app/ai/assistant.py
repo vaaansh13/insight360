@@ -165,6 +165,27 @@ def _call_external_llm(prompt: str) -> Optional[str]:
     return None
 
 
+def _format_inr(amount: float) -> str:
+    """Format numeric amount in Indian Rupee (en-IN) grouping, e.g. ₹12,34,567.89."""
+    neg = amount < 0
+    val = abs(amount)
+    whole, dec = f"{val:.2f}".split(".")
+    if len(whole) > 3:
+        last3 = whole[-3:]
+        rest = whole[:-3]
+        groups = []
+        while len(rest) > 2:
+            groups.append(rest[-2:])
+            rest = rest[:-2]
+        if rest:
+            groups.append(rest)
+        formatted_whole = ",".join(reversed(groups)) + "," + last3
+    else:
+        formatted_whole = whole
+    sign = "-" if neg else ""
+    return f"{sign}₹{formatted_whole}.{dec}"
+
+
 def _synthesize_deterministic_answer(
     intent: str,
     rows: List[Dict[str, Any]],
@@ -184,29 +205,32 @@ def _synthesize_deterministic_answer(
             )
     if intent == "ANOMALY_INTELLIGENCE":
         anom = engine_payload.get("anomaly_summary", {})
+        exposure_str = _format_inr(float(anom.get("total_flagged_exposure", 0) or 0))
         return (
             f"Transaction Anomaly Intelligence currently tracks **{anom.get('total_alerts', 0)}** flagged alerts "
             f"(**{anom.get('open_alerts', 0)}** open for investigation) representing "
-            f"**${anom.get('total_flagged_exposure', 0):,.2f}** in flagged transaction exposure. "
+            f"**{exposure_str}** in flagged transaction exposure. "
             f"Alerts are prioritized by Isolation Forest anomaly score and rule-based reason codes."
         )
     if intent == "PRODUCT_PERFORMANCE" and rows:
         leader = rows[0]
+        vol_str = _format_inr(float(leader.get("completed_tx_volume_value") or 0))
+        fee_str = _format_inr(float(leader.get("total_fee_revenue") or 0))
         return (
             f"**{leader.get('product_name')}** ({leader.get('product_line')}) leads product volume with "
-            f"**${float(leader.get('completed_tx_volume_value') or 0):,.2f}** in completed transaction value "
-            f"and **${float(leader.get('total_fee_revenue') or 0):,.2f}** in fee revenue across "
+            f"**{vol_str}** in completed transaction value "
+            f"and **{fee_str}** in fee revenue across "
             f"**{leader.get('open_accounts')}** open accounts."
         )
     if rows:
         top = rows[0]
         label = top.get("region_name") or top.get("channel") or "Top Group"
-        gtv = float(top.get("completed_gtv") or 0.0)
-        fees = float(top.get("total_fee_revenue") or 0.0)
+        gtv_str = _format_inr(float(top.get("completed_gtv") or 0.0))
+        fees_str = _format_inr(float(top.get("total_fee_revenue") or 0.0))
         return (
-            f"**{label}** leads performance with **${gtv:,.2f}** in completed Gross Transaction Value "
-            f"and **${fees:,.2f}** in fee revenue across **{top.get('total_transactions', 0):,}** transactions. "
-            f"Supporting figures from the validated SQL query are shown below."
+            f"**{label}** leads performance with **{gtv_str}** in completed Gross Transaction Value "
+            f"and **{fees_str}** in fee revenue across **{top.get('total_transactions', 0):,}** transactions. "
+            f"Supporting figures from the verified query are shown below."
         )
     return "No matching records were found for the requested scope."
 
@@ -302,8 +326,8 @@ def answer_business_question(
     answer: Optional[str] = None
     if settings.llm_provider != "fallback":
         synth_prompt = (
-            "You are the Insight360 executive BI assistant. Answer concisely using ONLY the verified data below. "
-            "Do not invent any numbers.\n\n"
+            "You are the Insight360 executive BI analyst. Answer concisely using ONLY the verified data below. "
+            "Format all currency values in Indian Rupees (₹, en-IN grouping). Do not invent any numbers.\n\n"
             f"Question: {question}\n"
             f"Engine Outputs: {json.dumps(engine_payload, default=str)[:3000]}\n"
             f"SQL Result Rows: {json.dumps(rows[:15], default=str)[:3000]}"

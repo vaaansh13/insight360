@@ -25,9 +25,14 @@ export default function AssistantPage() {
 
   return (
     <div className="page">
-      <h2>AI Business Intelligence Assistant</h2>
+      <div className="section-head">
+        <div>
+          <h1>Query Copilot</h1>
+          <p>Natural-language analytical queries routed through validated read-only views and risk models.</p>
+        </div>
+      </div>
       <div className="card">
-        <div className="samples">
+        <div className="chips">
           {SAMPLE_QUESTIONS.map((q) => (
             <button key={q} className="chip" onClick={() => { setQuestion(q); submitQuestion(q); }}>
               {q}
@@ -39,10 +44,10 @@ export default function AssistantPage() {
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ask a business intelligence question..."
+            placeholder="Ask an analytical or risk question..."
           />
-          <button onClick={() => submitQuestion(question)} disabled={loading}>
-            {loading ? "Analyzing..." : "Ask Insight360"}
+          <button className="btn primary" onClick={() => submitQuestion(question)} disabled={loading}>
+            {loading ? "Querying..." : "Run Query"}
           </button>
         </div>
       </div>
@@ -50,38 +55,41 @@ export default function AssistantPage() {
       {response && (
         <div className="card">
           <div className="meta">
-            <span>Intent: <strong>{response.intent}</strong></span>
-            <span>Sources: {response.engine_sources.join(", ")}</span>
-            <span>Latency: {response.latency_ms} ms</span>
+            <span>Route: <strong>{response.intent}</strong> · {response.engine_sources.join(", ")}</span>
+            <span className="mono">{response.latency_ms} ms</span>
           </div>
-          <p className="answer-box">{response.answer}</p>
+          <p className="answer-panel">{response.answer}</p>
 
           {response.sql_executed && (
-            <details open>
-              <summary>Executed Read-Only SQL (AST Validated)</summary>
+            <details style={{ marginTop: "12px" }}>
+              <summary style={{ cursor: "pointer", fontSize: "0.82rem", fontWeight: 600 }}>
+                View Executed Read-Only Query
+              </summary>
               <pre>{response.sql_executed}</pre>
             </details>
           )}
 
           {response.rows.length > 0 && (
-            <table>
-              <thead>
-                <tr>
-                  {response.columns.map((c) => (
-                    <th key={c}>{c}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {response.rows.map((row, idx) => (
-                  <tr key={idx}>
+            <div className="table-wrap" style={{ marginTop: "14px" }}>
+              <table>
+                <thead>
+                  <tr>
                     {response.columns.map((c) => (
-                      <td key={c}>{String(row[c] ?? "")}</td>
+                      <th key={c}>{c}</th>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {response.rows.map((row, idx) => (
+                    <tr key={idx}>
+                      {response.columns.map((c) => (
+                        <td className="mono" key={c}>{String(row[c] ?? "")}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       )}

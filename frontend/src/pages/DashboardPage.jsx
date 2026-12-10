@@ -2,6 +2,16 @@ import React, { useEffect, useState } from "react";
 import Plot from "react-plotly.js";
 import { api } from "../services/api";
 
+const fmtINR = (val, decimals = 0) =>
+  "₹" + Number(val || 0).toLocaleString("en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+
+const fmtCompactINR = (val) => {
+  const n = Number(val || 0);
+  if (n >= 1e7) return `₹${(n / 1e7).toFixed(2)} Cr`;
+  if (n >= 1e5) return `₹${(n / 1e5).toFixed(2)} L`;
+  return fmtINR(n);
+};
+
 export default function DashboardPage() {
   const [overview, setOverview] = useState(null);
   const [trends, setTrends] = useState([]);
@@ -30,8 +40,11 @@ export default function DashboardPage() {
 
   return (
     <div className="page">
-      <div className="toolbar">
-        <h2>Executive Analytics Dashboard</h2>
+      <div className="section-head">
+        <div>
+          <h1>Enterprise Performance</h1>
+          <p>Settlement throughput, fee yield, and regional distribution across Meridian product lines.</p>
+        </div>
         <div className="controls">
           <select value={regionFilter} onChange={(e) => setRegionFilter(e.target.value)}>
             <option value="">All Regions</option>
@@ -42,71 +55,81 @@ export default function DashboardPage() {
             <option value="APAC-SG">APAC-SG</option>
           </select>
           <select value={granularity} onChange={(e) => setGranularity(e.target.value)}>
-            <option value="month">Monthly Trend</option>
-            <option value="week">Weekly Trend</option>
-            <option value="day">Daily Trend</option>
+            <option value="month">Monthly</option>
+            <option value="week">Weekly</option>
+            <option value="day">Daily</option>
+          </select>
+          <select value={dimension} onChange={(e) => setDimension(e.target.value)}>
+            <option value="region">Dimension: Region</option>
+            <option value="product">Dimension: Product Line</option>
+            <option value="segment">Dimension: Segment</option>
+            <option value="channel">Dimension: Channel</option>
           </select>
         </div>
       </div>
 
       <div className="kpi-grid">
         <div className="kpi-card">
-          <span>Gross Transaction Value</span>
-          <strong>${overview.gross_transaction_value.toLocaleString()}</strong>
+          <span className="kpi-label">Gross Transaction Value</span>
+          <strong className="kpi-val">{fmtCompactINR(overview.gross_transaction_value)}</strong>
+          <span className="kpi-sub">{fmtINR(overview.gross_transaction_value)}</span>
         </div>
         <div className="kpi-card">
-          <span>Fee Revenue</span>
-          <strong>${overview.total_fee_revenue.toLocaleString()}</strong>
+          <span className="kpi-label">Fee Revenue</span>
+          <strong className="kpi-val">{fmtCompactINR(overview.total_fee_revenue)}</strong>
+          <span className="kpi-sub">{fmtINR(overview.total_fee_revenue)}</span>
         </div>
         <div className="kpi-card">
-          <span>Total Transactions</span>
-          <strong>{overview.total_transactions.toLocaleString()}</strong>
+          <span className="kpi-label">Processed Volume</span>
+          <strong className="kpi-val">{overview.total_transactions.toLocaleString("en-IN")}</strong>
+          <span className="kpi-sub">All payment channels</span>
         </div>
         <div className="kpi-card">
-          <span>Active Customers</span>
-          <strong>{overview.active_customers.toLocaleString()}</strong>
+          <span className="kpi-label">Active Customers</span>
+          <strong className="kpi-val">{overview.active_customers.toLocaleString("en-IN")}</strong>
+          <span className="kpi-sub">Distinct transacting accounts</span>
         </div>
         <div className="kpi-card">
-          <span>Exception Rate</span>
-          <strong>{overview.exception_rate_pct}%</strong>
+          <span className="kpi-label">Exception Rate</span>
+          <strong className="kpi-val">{overview.exception_rate_pct}%</strong>
+          <span className="kpi-sub">Failed & reversed share</span>
         </div>
       </div>
 
       <div className="charts-grid">
         <div className="card">
-          <h3>Gross Transaction Value & Rolling Average</h3>
+          <div className="card-head">
+            <h3>Gross Transaction Value & Rolling Trend</h3>
+            <span className="card-sub">Completed settlements (₹)</span>
+          </div>
           <Plot
             data={[
               {
                 x: trends.map((t) => t.period),
                 y: trends.map((t) => t.gtv),
                 type: "bar",
-                name: "GTV ($)",
-                marker: { color: "#2563eb" },
+                name: "GTV (₹)",
+                marker: { color: "#4f46e5" },
               },
               {
                 x: trends.map((t) => t.period),
                 y: trends.map((t) => t.rolling_3p_gtv),
                 type: "scatter",
                 mode: "lines+markers",
-                name: "3-Period Rolling Avg",
-                line: { color: "#10b981", width: 2.5 },
+                name: "3P Rolling Avg",
+                line: { color: "#059669", width: 2.5 },
               },
             ]}
-            layout={{ autosize: true, height: 320, margin: { t: 20, b: 40, l: 55, r: 20 } }}
+            layout={{ autosize: true, height: 320, margin: { t: 20, b: 40, l: 55, r: 20 }, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)" }}
+            config={{ displayModeBar: false }}
             style={{ width: "100%" }}
           />
         </div>
 
         <div className="card">
-          <div className="toolbar">
-            <h3>Performance Breakdown</h3>
-            <select value={dimension} onChange={(e) => setDimension(e.target.value)}>
-              <option value="region">By Region</option>
-              <option value="product">By Product Line</option>
-              <option value="segment">By Segment</option>
-              <option value="channel">By Channel</option>
-            </select>
+          <div className="card-head">
+            <h3>Volume Breakdown</h3>
+            <span className="card-sub">Ranked by completed GTV</span>
           </div>
           <Plot
             data={[
@@ -115,10 +138,11 @@ export default function DashboardPage() {
                 y: breakdown.map((b) => b.label),
                 type: "bar",
                 orientation: "h",
-                marker: { color: "#4f46e5" },
+                marker: { color: "#0f172a" },
               },
             ]}
-            layout={{ autosize: true, height: 320, margin: { t: 20, b: 40, l: 140, r: 20 } }}
+            layout={{ autosize: true, height: 320, margin: { t: 20, b: 40, l: 145, r: 20 }, paper_bgcolor: "rgba(0,0,0,0)", plot_bgcolor: "rgba(0,0,0,0)" }}
+            config={{ displayModeBar: false }}
             style={{ width: "100%" }}
           />
         </div>

@@ -3,177 +3,474 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Insight360 — Enterprise Intelligence Platform</title>
+  <title>Insight360 — Meridian Financial Group</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <style>
-    :root { font-family: Inter, system-ui, -apple-system, sans-serif; color: #0f172a; background: #f1f5f9; }
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-muted: #f9fafb;
+      --sidebar: #0b0d13;
+      --sidebar-hover: #171b26;
+      --sidebar-active: #1e2433;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --emerald: #059669;
+      --rose: #e11d48;
+      --amber: #d97706;
+      --font-sans: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
     * { box-sizing: border-box; }
-    body { margin: 0; }
-    .topbar { display: flex; align-items: center; justify-content: space-between; background: #0f172a; color: #fff; padding: 12px 24px; gap: 12px; flex-wrap: wrap; }
-    .brand { font-weight: 700; font-size: 1.15rem; letter-spacing: 0.2px; }
-    .brand span { color: #38bdf8; font-weight: 500; font-size: 0.82rem; margin-left: 8px; }
-    .nav { display: flex; gap: 6px; flex-wrap: wrap; }
-    .nav button { background: transparent; color: #cbd5e1; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 500; }
-    .nav button.active { background: #2563eb; color: #fff; }
-    .btn { background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 500; }
-    .btn.secondary { background: #334155; }
-    .btn.sm { padding: 4px 10px; font-size: 0.78rem; }
-    main { max-width: 1280px; margin: 22px auto; padding: 0 20px; }
-    .card { background: #fff; padding: 18px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 16px; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 16px; }
-    .kpi-card { background: #fff; padding: 16px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    .kpi-card span { display: block; font-size: 0.8rem; color: #64748b; margin-bottom: 4px; }
-    .kpi-card strong { font-size: 1.3rem; color: #0f172a; }
-    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; }
-    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    select, input[type="text"], input[type="password"] { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9rem; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 8px; }
-    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; }
-    th { color: #475569; font-weight: 600; background: #f8fafc; }
-    .badge { padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; }
-    .badge.critical { background: #fee2e2; color: #991b1b; }
-    .badge.high { background: #ffedd5; color: #9a3412; }
-    .badge.medium { background: #fef9c3; color: #854d0e; }
-    .badge.low { background: #dcfce7; color: #166534; }
-    .login-wrap { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
-    .login-card { width: 360px; display: flex; flex-direction: column; gap: 12px; }
+    body { margin: 0; font-family: var(--font-sans); background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
     .hidden { display: none !important; }
-    .chip { background: #e2e8f0; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; margin: 3px 4px 3px 0; }
-    pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.8rem; }
-    .error { color: #b91c1c; font-size: 0.88rem; }
-    .answer-box { background: #eff6ff; border-left: 4px solid #2563eb; padding: 12px 14px; border-radius: 6px; line-height: 1.5; }
+
+    /* Shell Layout */
+    .shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 248px; flex-shrink: 0; background: var(--sidebar); color: #e2e8f0;
+      display: flex; flex-direction: column; justify-content: space-between;
+      border-right: 1px solid #1e293b; padding: 20px 14px;
+    }
+    .brand-block { padding: 4px 10px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 16px; }
+    .brand-row { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, #4f46e5, #06b6d4);
+      display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 0.8rem; letter-spacing: -0.02em;
+    }
+    .brand-title { font-weight: 700; font-size: 1rem; color: #fff; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 0.72rem; color: #94a3b8; margin-top: 6px; letter-spacing: 0.02em; text-transform: uppercase; }
+
+    .nav-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; padding: 0 10px; margin: 12px 0 6px; font-weight: 600; }
+    .nav { display: flex; flex-direction: column; gap: 3px; }
+    .nav button {
+      display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+      background: transparent; color: #94a3b8; border: none; padding: 9px 10px; border-radius: 8px;
+      cursor: pointer; font-family: inherit; font-size: 0.86rem; font-weight: 500; transition: all 0.15s ease;
+    }
+    .nav button svg { width: 16px; height: 16px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.75; }
+    .nav button:hover { background: var(--sidebar-hover); color: #f8fafc; }
+    .nav button.active { background: var(--sidebar-active); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+    .nav button.active svg { color: #818cf8; }
+
+    .sidebar-foot { border-top: 1px solid rgba(255,255,255,0.08); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .env-pill {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,0.04); font-size: 0.75rem; color: #cbd5e1;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; display: inline-block; margin-right: 6px; }
+    .user-box { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px; }
+    .user-meta strong { display: block; font-size: 0.8rem; color: #f8fafc; }
+    .user-meta span { font-size: 0.72rem; color: #94a3b8; }
+
+    /* Main Workspace */
+    .workspace { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 58px; background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 28px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar-title { font-weight: 600; font-size: 0.96rem; letter-spacing: -0.01em; }
+    .currency-tag {
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600;
+      padding: 3px 8px; border-radius: 6px; background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .link-muted { font-size: 0.82rem; color: var(--text-muted); text-decoration: none; font-weight: 500; }
+    .link-muted:hover { color: var(--text); }
+
+    main { padding: 24px 28px; max-width: 1360px; width: 100%; margin: 0 auto; }
+
+    /* Controls & Buttons */
+    .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+    .section-head h1 { margin: 0; font-size: 1.28rem; font-weight: 700; letter-spacing: -0.02em; }
+    .section-head p { margin: 4px 0 0; font-size: 0.84rem; color: var(--text-muted); }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    select, input[type="text"], input[type="password"] {
+      padding: 8px 11px; border: 1px solid var(--border-strong); border-radius: 8px;
+      font-family: inherit; font-size: 0.84rem; background: var(--surface); color: var(--text);
+      outline: none; transition: border-color 0.15s;
+    }
+    select:focus, input:focus { border-color: var(--accent); }
+
+    .btn {
+      background: var(--text); color: #fff; border: none; padding: 8px 14px; border-radius: 8px;
+      cursor: pointer; font-family: inherit; font-size: 0.84rem; font-weight: 600; transition: background 0.15s;
+    }
+    .btn:hover { background: #1e293b; }
+    .btn.primary { background: var(--accent); }
+    .btn.primary:hover { background: var(--accent-hover); }
+    .btn.ghost { background: transparent; color: #94a3b8; border: 1px solid rgba(255,255,255,0.14); padding: 6px 10px; font-size: 0.76rem; }
+    .btn.ghost:hover { color: #fff; border-color: rgba(255,255,255,0.3); }
+    .btn.outline { background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); }
+    .btn.outline:hover { background: var(--surface-muted); }
+    .btn.sm { padding: 5px 10px; font-size: 0.76rem; }
+
+    /* Cards & Grids */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 18px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .kpi-label { font-size: 0.78rem; font-weight: 500; color: var(--text-muted); }
+    .kpi-val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 1.32rem; font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
+    .kpi-sub { font-size: 0.74rem; color: var(--text-muted); }
+
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .card-head h3 { margin: 0; font-size: 0.94rem; font-weight: 600; letter-spacing: -0.01em; }
+    .card-sub { font-size: 0.78rem; color: var(--text-muted); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td.wrap { white-space: normal; min-width: 220px; }
+    th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 600; background: var(--surface-muted); }
+    tbody tr:hover { background: #f8fafc; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 600; }
+    .badge.critical { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
+    .badge.high { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .badge.medium { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .badge.low { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+
+    /* Copilot / Query */
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .chip {
+      background: var(--surface-muted); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 11px; border-radius: 999px; cursor: pointer; font-size: 0.78rem; font-weight: 500;
+      transition: all 0.15s;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); background: #eef2ff; }
+    .answer-panel {
+      background: #f8fafc; border: 1px solid var(--border); border-left: 3px solid var(--accent);
+      padding: 14px 16px; border-radius: 8px; line-height: 1.55; font-size: 0.9rem;
+    }
+    pre {
+      background: #0b0d13; color: #e2e8f0; padding: 14px; border-radius: 8px;
+      overflow-x: auto; font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.5;
+    }
+
+    /* Login */
+    .login-wrap {
+      min-height: 100vh; display: grid; place-items: center; padding: 24px;
+      background: radial-gradient(circle at top right, #eef2ff 0%, #f6f7f9 45%, #f1f5f9 100%);
+    }
+    .login-card {
+      width: 100%; max-width: 390px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 28px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .quick-role { display: flex; gap: 8px; }
+    .error { color: var(--rose); font-size: 0.82rem; font-weight: 500; }
+
+    @media (max-width: 900px) {
+      .shell { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
+  <!-- Login View -->
   <div id="login-view" class="login-wrap">
-    <form class="card login-card" id="login-form">
-      <h2 style="margin:0;">Insight360</h2>
-      <p style="margin:0;color:#64748b;font-size:0.9rem;">Meridian Financial Group — Enterprise Intelligence</p>
-      <input type="text" id="email" value="exec@meridian.demo" placeholder="Email" required />
-      <input type="password" id="password" value="insight360-exec" placeholder="Password" required />
-      <div id="login-err" class="error"></div>
-      <button class="btn" type="submit">Sign In</button>
-      <div style="font-size:0.78rem;color:#64748b;">
-        Demo accounts: <code>exec@meridian.demo</code> / <code>insight360-exec</code> or <code>risk@meridian.demo</code> / <code>insight360-risk</code>
+    <form class="login-card" id="login-form">
+      <div class="brand-row">
+        <div class="brand-mark">I3</div>
+        <div>
+          <div style="font-weight:700;font-size:1.05rem;letter-spacing:-0.02em;">Insight360</div>
+          <div style="font-size:0.76rem;color:var(--text-muted);">Meridian Financial Group · Workspace</div>
+        </div>
+      </div>
+      <div style="height:1px;background:var(--border);"></div>
+      <div>
+        <label style="display:block;font-size:0.78rem;font-weight:600;margin-bottom:5px;">Corporate Email</label>
+        <input type="text" id="email" value="exec@meridian.demo" style="width:100%;" required />
+      </div>
+      <div>
+        <label style="display:block;font-size:0.78rem;font-weight:600;margin-bottom:5px;">Password</label>
+        <input type="password" id="password" value="insight360-exec" style="width:100%;" required />
+      </div>
+      <div id="login-err" class="error hidden"></div>
+      <button class="btn primary" type="submit" style="padding:10px;">Continue to Workspace</button>
+      <div class="quick-role">
+        <button type="button" class="btn outline sm" style="flex:1;" onclick="fillRole('exec')">Executive Profile</button>
+        <button type="button" class="btn outline sm" style="flex:1;" onclick="fillRole('risk')">Risk Analyst Profile</button>
       </div>
     </form>
   </div>
 
-  <div id="app-view" class="hidden">
-    <header class="topbar">
-      <div class="brand">Insight360 <span>Meridian Financial Group</span></div>
-      <nav class="nav">
-        <button class="active" data-tab="dashboard">Executive Dashboard</button>
-        <button data-tab="churn">Customer Intelligence</button>
-        <button data-tab="anomalies">Transaction Monitoring</button>
-        <button data-tab="assistant">AI Assistant</button>
-      </nav>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <a href="/docs" target="_blank" style="color:#93c5fd;font-size:0.85rem;text-decoration:none;">API Docs</a>
-        <button class="btn secondary sm" id="logout-btn">Sign Out</button>
+  <!-- App Shell -->
+  <div id="app-view" class="shell hidden">
+    <aside class="sidebar">
+      <div>
+        <div class="brand-block">
+          <div class="brand-row">
+            <div class="brand-mark">I3</div>
+            <div class="brand-title">Insight360</div>
+          </div>
+          <div class="brand-sub">Meridian Financial</div>
+        </div>
+
+        <div class="nav-label">Intelligence</div>
+        <nav class="nav">
+          <button class="active" data-tab="dashboard" data-title="Executive Overview">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            Executive Overview
+          </button>
+          <button data-tab="churn" data-title="Customer Retention & Forecast">
+            <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Customer Intelligence
+          </button>
+          <button data-tab="anomalies" data-title="Risk & Anomaly Queue">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+            Anomaly Monitoring
+          </button>
+          <button data-tab="assistant" data-title="Query Copilot">
+            <svg viewBox="0 0 24 24"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            Query Copilot
+          </button>
+        </nav>
       </div>
-    </header>
 
-    <main>
-      <!-- Tab 1: Dashboard -->
-      <section id="tab-dashboard">
-        <div class="toolbar">
-          <h2 style="margin:0;">Executive Analytics Dashboard</h2>
-          <div style="display:flex;gap:8px;">
-            <select id="dash-region">
-              <option value="">All Regions</option>
-              <option value="NA-EAST">NA-EAST</option>
-              <option value="NA-WEST">NA-WEST</option>
-              <option value="EU-CENTRAL">EU-CENTRAL</option>
-              <option value="UK-LON">UK-LON</option>
-              <option value="APAC-SG">APAC-SG</option>
-            </select>
-            <select id="dash-granularity">
-              <option value="month">Monthly</option>
-              <option value="week">Weekly</option>
-              <option value="day">Daily</option>
-            </select>
-            <select id="dash-dimension">
-              <option value="region">Breakdown: Region</option>
-              <option value="product">Breakdown: Product</option>
-              <option value="segment">Breakdown: Segment</option>
-              <option value="channel">Breakdown: Channel</option>
-            </select>
+      <div class="sidebar-foot">
+        <div class="env-pill">
+          <span><span class="dot"></span>Ledger Active</span>
+          <span class="mono">INR</span>
+        </div>
+        <div class="user-box">
+          <div class="user-meta">
+            <strong id="user-name">Elena Vance</strong>
+            <span id="user-role">Executive</span>
           </div>
+          <button class="btn ghost" id="logout-btn">Sign Out</button>
         </div>
-        <div class="kpi-grid" id="dash-kpis"></div>
-        <div class="charts-grid">
-          <div class="card"><h3 style="margin-top:0;">Gross Transaction Value & Rolling Average</h3><div id="chart-trends" style="height:320px;"></div></div>
-          <div class="card"><h3 style="margin-top:0;">Performance Breakdown</h3><div id="chart-breakdown" style="height:320px;"></div></div>
-        </div>
-      </section>
+      </div>
+    </aside>
 
-      <!-- Tab 2: Customer Intelligence -->
-      <section id="tab-churn" class="hidden">
-        <h2 style="margin-top:0;">Predictive Customer Intelligence</h2>
-        <div class="charts-grid">
-          <div class="card"><h3 style="margin-top:0;">Churn Risk by Customer Segment</h3><div id="chart-churn-seg" style="height:300px;"></div></div>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="topbar-title" id="topbar-title">Executive Overview</span>
+          <span class="currency-tag">INR · ₹</span>
+        </div>
+        <div class="topbar-right">
+          <a href="/docs" target="_blank" class="link-muted">REST API Reference</a>
+        </div>
+      </header>
+
+      <main>
+        <!-- Tab 1: Executive Overview -->
+        <section id="tab-dashboard">
+          <div class="section-head">
+            <div>
+              <h1>Enterprise Performance</h1>
+              <p>Settlement throughput, fee yield, and regional distribution across Meridian product lines.</p>
+            </div>
+            <div class="controls">
+              <select id="dash-region">
+                <option value="">All Regions</option>
+                <option value="NA-EAST">NA-EAST</option>
+                <option value="NA-WEST">NA-WEST</option>
+                <option value="EU-CENTRAL">EU-CENTRAL</option>
+                <option value="UK-LON">UK-LON</option>
+                <option value="APAC-SG">APAC-SG</option>
+              </select>
+              <select id="dash-granularity">
+                <option value="month">Monthly</option>
+                <option value="week">Weekly</option>
+                <option value="day">Daily</option>
+              </select>
+              <select id="dash-dimension">
+                <option value="region">Dimension: Region</option>
+                <option value="product">Dimension: Product Line</option>
+                <option value="segment">Dimension: Segment</option>
+                <option value="channel">Dimension: Channel</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="dash-kpis"></div>
+
+          <div class="charts-grid">
+            <div class="card">
+              <div class="card-head">
+                <h3>Gross Transaction Value & Rolling Trend</h3>
+                <span class="card-sub">Completed settlements (₹)</span>
+              </div>
+              <div id="chart-trends" style="height:320px;"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h3>Volume Breakdown</h3>
+                <span class="card-sub">Ranked by completed GTV</span>
+              </div>
+              <div id="chart-breakdown" style="height:320px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 2: Customer Intelligence -->
+        <section id="tab-churn" class="hidden">
+          <div class="section-head">
+            <div>
+              <h1>Predictive Customer Intelligence</h1>
+              <p>Segment churn propensity, retention threshold economics, and 60-day revenue projections.</p>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="card">
+              <div class="card-head">
+                <h3>Churn Risk by Segment</h3>
+                <span class="card-sub">Mean scored probability (%)</span>
+              </div>
+              <div id="chart-churn-seg" style="height:290px;"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h3>Retention Threshold Simulator</h3>
+                <span class="card-sub">Outreach cost @ ₹2,000 / customer</span>
+              </div>
+              <div style="margin:6px 0 14px;">
+                <div style="display:flex;justify-content:space-between;font-size:0.84rem;">
+                  <span>Probability Cutoff</span>
+                  <strong class="mono" id="th-val">0.50</strong>
+                </div>
+                <input type="range" id="th-slider" min="0.15" max="0.85" step="0.05" value="0.50" style="width:100%;margin-top:8px;accent-color:#4f46e5;" />
+              </div>
+              <div class="kpi-grid" id="th-metrics" style="margin-bottom:0;"></div>
+            </div>
+          </div>
+
           <div class="card">
-            <h3 style="margin-top:0;">Threshold Sensitivity Simulator</h3>
-            <label>Classification Threshold: <strong id="th-val">0.50</strong></label>
-            <input type="range" id="th-slider" min="0.15" max="0.85" step="0.05" value="0.50" style="width:100%;margin:12px 0;" />
-            <div class="kpi-grid" id="th-metrics"></div>
+            <div class="card-head">
+              <h3>60-Day Fee Revenue Forecast</h3>
+              <span class="card-sub">Seasonal ridge projection (₹)</span>
+            </div>
+            <div id="chart-forecast" style="height:290px;"></div>
           </div>
-        </div>
-        <div class="card"><h3 style="margin-top:0;">60-Day Fee Revenue Forecast</h3><div id="chart-forecast" style="height:300px;"></div></div>
-        <div class="card">
-          <h3 style="margin-top:0;">Highest-Risk Customers & Top TreeSHAP Drivers</h3>
-          <table>
-            <thead><tr><th>Customer</th><th>Segment</th><th>Region</th><th>Prob</th><th>Band</th><th>Top Drivers</th></tr></thead>
-            <tbody id="churn-table"></tbody>
-          </table>
-        </div>
-      </section>
 
-      <!-- Tab 3: Anomaly Monitoring -->
-      <section id="tab-anomalies" class="hidden">
-        <div class="toolbar">
-          <h2 style="margin:0;">Transaction Anomaly Intelligence</h2>
-          <select id="anom-sev">
-            <option value="">All Severities</option>
-            <option value="Critical">Critical</option>
-            <option value="High">High</option>
-            <option value="Medium">Medium</option>
-          </select>
-        </div>
-        <div class="kpi-grid" id="anom-kpis"></div>
-        <div class="card">
-          <h3 style="margin-top:0;">Investigation Queue</h3>
-          <table>
-            <thead><tr><th>Alert</th><th>Amount</th><th>Score</th><th>Severity</th><th>Reason Codes</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody id="anom-table"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- Tab 4: AI Assistant -->
-      <section id="tab-assistant" class="hidden">
-        <h2 style="margin-top:0;">AI Business Intelligence Assistant</h2>
-        <div class="card">
-          <div id="ai-samples"></div>
-          <div style="display:flex;gap:10px;margin-top:10px;">
-            <input type="text" id="ai-question" style="flex:1;" value="Which customer segment has the highest churn risk, and what factors are associated with it?" />
-            <button class="btn" id="ai-ask-btn">Ask Insight360</button>
+          <div class="card">
+            <div class="card-head">
+              <h3>Priority Retention Watchlist</h3>
+              <span class="card-sub">Top feature attributions per account</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Account Ref</th><th>Segment</th><th>Region</th><th>Churn Prob</th><th>Risk Tier</th><th>Primary Drivers</th></tr></thead>
+                <tbody id="churn-table"></tbody>
+              </table>
+            </div>
           </div>
-        </div>
-        <div id="ai-output" class="card hidden"></div>
-      </section>
-    </main>
+        </section>
+
+        <!-- Tab 3: Anomaly Monitoring -->
+        <section id="tab-anomalies" class="hidden">
+          <div class="section-head">
+            <div>
+              <h1>Transaction Anomaly Monitoring</h1>
+              <p>Outlier triage queue ranked by multivariate anomaly score and transaction exposure.</p>
+            </div>
+            <div class="controls">
+              <select id="anom-sev">
+                <option value="">All Severities</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="anom-kpis"></div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Flagged Transactions Queue</h3>
+              <span class="card-sub">Disposition updates persist to audit ledger</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Alert ID</th><th>Amount</th><th>Score</th><th>Severity</th><th>Trigger Signals</th><th>Disposition</th><th>Review</th></tr></thead>
+                <tbody id="anom-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 4: Query Copilot -->
+        <section id="tab-assistant" class="hidden">
+          <div class="section-head">
+            <div>
+              <h1>Query Copilot</h1>
+              <p>Natural-language analytical queries routed through validated read-only views and risk models.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="chips" id="ai-samples"></div>
+            <div style="display:flex;gap:10px;">
+              <input type="text" id="ai-question" style="flex:1;" value="Which customer segment has the highest churn risk, and what factors are associated with it?" />
+              <button class="btn primary" id="ai-ask-btn">Run Query</button>
+            </div>
+          </div>
+
+          <div id="ai-output" class="card hidden"></div>
+        </section>
+      </main>
+    </div>
   </div>
 
   <script>
     let token = localStorage.getItem("insight360_token") || "";
     const $ = (id) => document.getElementById(id);
 
+    const fmtINR = (val, decimals = 0) =>
+      "₹" + Number(val || 0).toLocaleString("en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+
+    const fmtCompactINR = (val) => {
+      const n = Number(val || 0);
+      if (n >= 1e7) return `₹${(n / 1e7).toFixed(2)} Cr`;
+      if (n >= 1e5) return `₹${(n / 1e5).toFixed(2)} L`;
+      return fmtINR(n);
+    };
+
+    const escapeHtml = (s) =>
+      String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+    const renderInlineBold = (s) =>
+      escapeHtml(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+
+    window.fillRole = (role) => {
+      if (role === "exec") {
+        $("email").value = "exec@meridian.demo";
+        $("password").value = "insight360-exec";
+      } else {
+        $("email").value = "risk@meridian.demo";
+        $("password").value = "insight360-risk";
+      }
+    };
+
     async function api(path, opts = {}) {
       const res = await fetch("/api/v1" + path, {
         ...opts,
-        headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}), ...(opts.headers || {}) },
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: "Bearer " + token } : {}),
+          ...(opts.headers || {}),
+        },
       });
       if (res.status === 401) { logout(); throw new Error("Session expired"); }
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || res.statusText);
@@ -181,27 +478,51 @@
     }
 
     function logout() {
-      token = ""; localStorage.removeItem("insight360_token");
-      $("app-view").classList.add("hidden"); $("login-view").classList.remove("hidden");
+      token = "";
+      localStorage.removeItem("insight360_token");
+      localStorage.removeItem("insight360_user");
+      $("app-view").classList.add("hidden");
+      $("login-view").classList.remove("hidden");
     }
 
     $("logout-btn").onclick = logout;
     $("login-form").onsubmit = async (e) => {
-      e.preventDefault(); $("login-err").textContent = "";
+      e.preventDefault();
+      $("login-err").classList.add("hidden");
       try {
-        const res = await api("/auth/login", { method: "POST", body: JSON.stringify({ email: $("email").value, password: $("password").value }) });
-        token = res.access_token; localStorage.setItem("insight360_token", token);
+        const res = await api("/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ email: $("email").value, password: $("password").value }),
+        });
+        token = res.access_token;
+        localStorage.setItem("insight360_token", token);
+        localStorage.setItem("insight360_user", JSON.stringify({ name: res.full_name, role: res.role }));
         initApp();
-      } catch (err) { $("login-err").textContent = err.message; }
+      } catch (err) {
+        $("login-err").textContent = err.message;
+        $("login-err").classList.remove("hidden");
+      }
     };
 
     document.querySelectorAll(".nav button").forEach((btn) => {
       btn.onclick = () => {
         document.querySelectorAll(".nav button").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
-        ["dashboard", "churn", "anomalies", "assistant"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== btn.dataset.tab));
+        $("topbar-title").textContent = btn.dataset.title;
+        ["dashboard", "churn", "anomalies", "assistant"].forEach((t) =>
+          $("tab-" + t).classList.toggle("hidden", t !== btn.dataset.tab)
+        );
+        window.dispatchEvent(new Event("resize"));
       };
     });
+
+    const plotLayoutBase = {
+      font: { family: "Plus Jakarta Sans, Inter, sans-serif", size: 12, color: "#475569" },
+      paper_bgcolor: "rgba(0,0,0,0)",
+      plot_bgcolor: "rgba(0,0,0,0)",
+      xaxis: { gridcolor: "#f1f5f9", zeroline: false },
+      yaxis: { gridcolor: "#f1f5f9", zeroline: false },
+    };
 
     async function loadDashboard() {
       const reg = $("dash-region").value, gran = $("dash-granularity").value, dim = $("dash-dimension").value;
@@ -210,22 +531,28 @@
         api("/analytics/trends?granularity=" + gran + (reg ? "&region_code=" + reg : "")),
         api("/analytics/breakdown?dimension=" + dim),
       ]);
+
       $("dash-kpis").innerHTML = [
-        ["Gross Transaction Value", "$" + ov.gross_transaction_value.toLocaleString()],
-        ["Fee Revenue", "$" + ov.total_fee_revenue.toLocaleString()],
-        ["Total Transactions", ov.total_transactions.toLocaleString()],
-        ["Active Customers", ov.active_customers.toLocaleString()],
-        ["Exception Rate", ov.exception_rate_pct + "%"],
-      ].map(([k, v]) => `<div class="kpi-card"><span>${k}</span><strong>${v}</strong></div>`).join("");
+        ["Gross Transaction Value", fmtCompactINR(ov.gross_transaction_value), fmtINR(ov.gross_transaction_value)],
+        ["Fee Revenue", fmtCompactINR(ov.total_fee_revenue), fmtINR(ov.total_fee_revenue)],
+        ["Processed Volume", ov.total_transactions.toLocaleString("en-IN"), "All payment channels"],
+        ["Active Customers", ov.active_customers.toLocaleString("en-IN"), "Distinct transacting accounts"],
+        ["Exception Rate", ov.exception_rate_pct + "%", "Failed & reversed share"],
+      ].map(([label, val, sub]) => `
+        <div class="kpi-card">
+          <span class="kpi-label">${label}</span>
+          <strong class="kpi-val">${val}</strong>
+          <span class="kpi-sub">${sub}</span>
+        </div>`).join("");
 
       Plotly.newPlot("chart-trends", [
-        { x: tr.map((d) => d.period), y: tr.map((d) => d.gtv), type: "bar", name: "GTV ($)", marker: { color: "#2563eb" } },
-        { x: tr.map((d) => d.period), y: tr.map((d) => d.rolling_3p_gtv), type: "scatter", mode: "lines+markers", name: "3P Rolling Avg", line: { color: "#10b981", width: 2.5 } },
-      ], { margin: { t: 10, b: 40, l: 55, r: 15 } }, { responsive: true });
+        { x: tr.map((d) => d.period), y: tr.map((d) => d.gtv), type: "bar", name: "GTV (₹)", marker: { color: "#4f46e5", opacity: 0.88 } },
+        { x: tr.map((d) => d.period), y: tr.map((d) => d.rolling_3p_gtv), type: "scatter", mode: "lines+markers", name: "3P Rolling Avg", line: { color: "#059669", width: 2.5 } },
+      ], { ...plotLayoutBase, margin: { t: 12, b: 36, l: 58, r: 16 }, legend: { orientation: "h", y: 1.12 } }, { responsive: true, displayModeBar: false });
 
       Plotly.newPlot("chart-breakdown", [
-        { x: br.map((b) => b.gtv), y: br.map((b) => b.label), type: "bar", orientation: "h", marker: { color: "#4f46e5" } },
-      ], { margin: { t: 10, b: 35, l: 145, r: 15 } }, { responsive: true });
+        { x: br.map((b) => b.gtv), y: br.map((b) => b.label), type: "bar", orientation: "h", marker: { color: "#0f172a" } },
+      ], { ...plotLayoutBase, margin: { t: 12, b: 36, l: 148, r: 18 } }, { responsive: true, displayModeBar: false });
     }
 
     async function loadChurn() {
@@ -233,69 +560,82 @@
         api("/intelligence/churn/summary"),
         api("/intelligence/churn/customers?limit=15"),
         api("/intelligence/forecast?horizon_days=60"),
-        api("/intelligence/churn/simulate-threshold", { method: "POST", body: JSON.stringify({ threshold: 0.5 }) }),
+        api("/intelligence/churn/simulate-threshold", { method: "POST", body: JSON.stringify({ threshold: 0.5, outreach_cost_per_customer: 2000 }) }),
       ]);
+
       Plotly.newPlot("chart-churn-seg", [{
         x: sum.segment_risk.map((s) => s.segment),
         y: sum.segment_risk.map((s) => +(s.avg_churn_probability * 100).toFixed(2)),
-        type: "bar", marker: { color: "#dc2626" },
-      }], { yaxis: { title: "Avg Churn Prob (%)" }, margin: { t: 10, b: 40, l: 50, r: 15 } }, { responsive: true });
+        type: "bar", marker: { color: "#e11d48" },
+      }], { ...plotLayoutBase, yaxis: { ...plotLayoutBase.yaxis, title: "Mean Probability (%)" }, margin: { t: 10, b: 36, l: 50, r: 15 } }, { responsive: true, displayModeBar: false });
 
       renderSim(sim);
       Plotly.newPlot("chart-forecast", [
-        { x: fc.history.map((h) => h.date), y: fc.history.map((h) => h.revenue), type: "scatter", mode: "lines", name: "Historical", line: { color: "#1e293b" } },
-        { x: fc.forecast.map((f) => f.date), y: fc.forecast.map((f) => f.predicted_revenue), type: "scatter", mode: "lines", name: "Forecast", line: { color: "#2563eb", dash: "dash" } },
-      ], { margin: { t: 10, b: 40, l: 50, r: 15 } }, { responsive: true });
+        { x: fc.history.map((h) => h.date), y: fc.history.map((h) => h.revenue), type: "scatter", mode: "lines", name: "Historical (₹)", line: { color: "#0f172a", width: 2 } },
+        { x: fc.forecast.map((f) => f.date), y: fc.forecast.map((f) => f.predicted_revenue), type: "scatter", mode: "lines", name: "Forecast (₹)", line: { color: "#4f46e5", dash: "dash", width: 2.2 } },
+      ], { ...plotLayoutBase, margin: { t: 10, b: 36, l: 55, r: 15 }, legend: { orientation: "h", y: 1.12 } }, { responsive: true, displayModeBar: false });
 
       $("churn-table").innerHTML = custs.map((c) => `
         <tr>
-          <td>${c.external_ref}</td><td>${c.segment}</td><td>${c.region_name}</td>
-          <td>${(c.churn_probability * 100).toFixed(1)}%</td>
+          <td class="mono">${c.external_ref}</td>
+          <td>${c.segment}</td>
+          <td>${c.region_name}</td>
+          <td class="mono">${(c.churn_probability * 100).toFixed(1)}%</td>
           <td><span class="badge ${c.risk_band.toLowerCase()}">${c.risk_band}</span></td>
-          <td>${c.top_drivers.map((d) => `${d.feature} (${d.impact > 0 ? "+" : ""}${d.impact})`).join(", ")}</td>
+          <td class="wrap">${c.top_drivers.map((d) => `${d.feature} (${d.impact > 0 ? "+" : ""}${d.impact})`).join(", ")}</td>
         </tr>`).join("");
     }
 
     function renderSim(sim) {
       $("th-metrics").innerHTML = `
-        <div class="kpi-card"><span>Flagged Customers</span><strong>${sim.flagged_customers} (${sim.flagged_pct}%)</strong></div>
-        <div class="kpi-card"><span>Est. Outreach Cost</span><strong>$${sim.estimated_outreach_cost.toLocaleString()}</strong></div>
-        <div class="kpi-card"><span>Val Precision / Recall</span><strong>${sim.validation_precision ?? "-"} / ${sim.validation_recall ?? "-"}</strong></div>`;
+        <div class="kpi-card"><span class="kpi-label">Flagged Accounts</span><strong class="kpi-val">${sim.flagged_customers.toLocaleString("en-IN")}</strong><span class="kpi-sub">${sim.flagged_pct}% of portfolio</span></div>
+        <div class="kpi-card"><span class="kpi-label">Outreach Budget</span><strong class="kpi-val">${fmtCompactINR(sim.estimated_outreach_cost)}</strong><span class="kpi-sub">${fmtINR(sim.estimated_outreach_cost)}</span></div>
+        <div class="kpi-card"><span class="kpi-label">Precision / Recall</span><strong class="kpi-val">${sim.validation_precision ?? "-"} / ${sim.validation_recall ?? "-"}</strong><span class="kpi-sub">Validation F1: ${sim.validation_f1 ?? "-"}</span></div>`;
     }
 
     $("th-slider").oninput = async (e) => {
       const val = parseFloat(e.target.value);
       $("th-val").textContent = val.toFixed(2);
-      renderSim(await api("/intelligence/churn/simulate-threshold", { method: "POST", body: JSON.stringify({ threshold: val }) }));
+      renderSim(await api("/intelligence/churn/simulate-threshold", {
+        method: "POST",
+        body: JSON.stringify({ threshold: val, outreach_cost_per_customer: 2000 }),
+      }));
     };
 
     async function loadAnomalies() {
       const sev = $("anom-sev").value;
-      const [sum, alerts] = await Promise.all([api("/anomalies/summary"), api("/anomalies/alerts?limit=25" + (sev ? "&severity=" + sev : ""))]);
+      const [sum, alerts] = await Promise.all([
+        api("/anomalies/summary"),
+        api("/anomalies/alerts?limit=25" + (sev ? "&severity=" + sev : "")),
+      ]);
       const xgb = sum.benchmark_metrics?.xgboost || {};
       $("anom-kpis").innerHTML = [
-        ["Open Alerts", sum.open_alerts],
-        ["Flagged Exposure", "$" + sum.total_flagged_exposure.toLocaleString()],
-        ["XGBoost PR-AUC / F1", `${xgb.pr_auc ?? "-"} / ${xgb.f1 ?? "-"}`],
-        ["XGBoost False Pos Rate", xgb.false_positive_rate ?? "-"],
-      ].map(([k, v]) => `<div class="kpi-card"><span>${k}</span><strong>${v}</strong></div>`).join("");
+        ["Open Queue", sum.open_alerts, "Pending analyst review"],
+        ["Flagged Exposure", fmtCompactINR(sum.total_flagged_exposure), fmtINR(sum.total_flagged_exposure)],
+        ["XGBoost PR-AUC / F1", `${xgb.pr_auc ?? "-"} / ${xgb.f1 ?? "-"}`, "Fraud benchmark"],
+        ["False Positive Rate", xgb.false_positive_rate ?? "-", "Evaluated on test split"],
+      ].map(([l, v, s]) => `<div class="kpi-card"><span class="kpi-label">${l}</span><strong class="kpi-val">${v}</strong><span class="kpi-sub">${s}</span></div>`).join("");
 
       $("anom-table").innerHTML = alerts.map((a) => `
         <tr>
-          <td>#${a.alert_id} (${a.customer_ref || "N/A"})</td>
-          <td>$${a.amount.toLocaleString()}</td><td>${a.anomaly_score.toFixed(3)}</td>
+          <td class="mono">#${a.alert_id} · ${a.customer_ref || "N/A"}</td>
+          <td class="mono">${fmtINR(a.amount, 2)}</td>
+          <td class="mono">${a.anomaly_score.toFixed(3)}</td>
           <td><span class="badge ${a.severity.toLowerCase()}">${a.severity}</span></td>
-          <td>${a.reason_codes.map((r) => r.detail).join("; ")}</td>
+          <td class="wrap">${a.reason_codes.map((r) => r.detail).join("; ")}</td>
           <td>${a.review_status}</td>
           <td>
-            <button class="btn sm" onclick="reviewAlert(${a.alert_id}, 'confirmed_fraud')">Confirm</button>
-            <button class="btn secondary sm" onclick="reviewAlert(${a.alert_id}, 'false_positive')">False Pos</button>
+            <button class="btn primary sm" onclick="reviewAlert(${a.alert_id}, 'confirmed_fraud')">Confirm</button>
+            <button class="btn outline sm" onclick="reviewAlert(${a.alert_id}, 'false_positive')">Dismiss</button>
           </td>
         </tr>`).join("");
     }
 
     window.reviewAlert = async (id, status) => {
-      await api(`/anomalies/alerts/${id}`, { method: "PATCH", body: JSON.stringify({ review_status: status, reviewer_notes: "Reviewed in UI" }) });
+      await api(`/anomalies/alerts/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ review_status: status, reviewer_notes: "Disposition logged via console" }),
+      });
       loadAnomalies();
     };
 
@@ -305,21 +645,31 @@
       "Summarize open transaction anomaly alerts by severity.",
       "Which product line generates the highest fee revenue?",
     ];
-    $("ai-samples").innerHTML = SAMPLES.map((q) => `<button class="chip" onclick="askAI('${q.replace(/'/g, "\\'")}')">${q}</button>`).join("");
+    $("ai-samples").innerHTML = SAMPLES.map((q) =>
+      `<button class="chip" onclick="askAI('${q.replace(/'/g, "\\'")}')">${q}</button>`
+    ).join("");
+
     window.askAI = async (q) => {
       $("ai-question").value = q;
-      $("ai-ask-btn").disabled = true; $("ai-ask-btn").textContent = "Analyzing...";
+      $("ai-ask-btn").disabled = true;
+      $("ai-ask-btn").textContent = "Querying...";
       try {
         const res = await api("/assistant/query", { method: "POST", body: JSON.stringify({ question: q }) });
-        const tableHtml = res.rows.length ? `<table><thead><tr>${res.columns.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${res.rows.map((r) => `<tr>${res.columns.map((c) => `<td>${r[c] ?? ""}</td>`).join("")}</tr>`).join("")}</tbody></table>` : "";
+        const tableHtml = res.rows.length
+          ? `<div class="table-wrap" style="margin-top:14px;"><table><thead><tr>${res.columns.map((c) => `<th>${escapeHtml(c)}</th>`).join("")}</tr></thead><tbody>${res.rows.map((r) => `<tr>${res.columns.map((c) => `<td class="mono">${escapeHtml(r[c] ?? "")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
+          : "";
         $("ai-output").innerHTML = `
-          <div style="font-size:0.82rem;color:#64748b;margin-bottom:8px;">Intent: <strong>${res.intent}</strong> | Sources: ${res.engine_sources.join(", ")} | Latency: ${res.latency_ms} ms</div>
-          <div class="answer-box">${res.answer}</div>
-          ${res.sql_executed ? `<details open style="margin-top:12px;"><summary style="cursor:pointer;font-weight:600;">Executed Read-Only SQL (AST Validated)</summary><pre>${res.sql_executed}</pre></details>` : ""}
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.78rem;color:var(--text-muted);margin-bottom:10px;">
+            <span>Route: <strong>${escapeHtml(res.intent)}</strong> · ${escapeHtml(res.engine_sources.join(", "))}</span>
+            <span class="mono">${res.latency_ms} ms</span>
+          </div>
+          <div class="answer-panel">${renderInlineBold(res.answer)}</div>
+          ${res.sql_executed ? `<details style="margin-top:12px;"><summary style="cursor:pointer;font-size:0.82rem;font-weight:600;color:var(--text-muted);">View Executed Read-Only Query</summary><pre>${escapeHtml(res.sql_executed)}</pre></details>` : ""}
           ${tableHtml}`;
         $("ai-output").classList.remove("hidden");
       } finally {
-        $("ai-ask-btn").disabled = false; $("ai-ask-btn").textContent = "Ask Insight360";
+        $("ai-ask-btn").disabled = false;
+        $("ai-ask-btn").textContent = "Run Query";
       }
     };
     $("ai-ask-btn").onclick = () => askAI($("ai-question").value);
@@ -330,7 +680,11 @@
     $("anom-sev").onchange = loadAnomalies;
 
     async function initApp() {
-      $("login-view").classList.add("hidden"); $("app-view").classList.remove("hidden");
+      const savedUser = JSON.parse(localStorage.getItem("insight360_user") || "{}");
+      if (savedUser.name) $("user-name").textContent = savedUser.name;
+      if (savedUser.role) $("user-role").textContent = savedUser.role;
+      $("login-view").classList.add("hidden");
+      $("app-view").classList.remove("hidden");
       await Promise.all([loadDashboard(), loadChurn(), loadAnomalies()]);
     }
     if (token) initApp().catch(() => logout());
