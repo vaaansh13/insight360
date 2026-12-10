@@ -32,7 +32,7 @@ export default function App() {
             <div className="brand-mark">I3</div>
             <div>
               <div style={{ fontWeight: 700, fontSize: "1.05rem" }}>Insight360</div>
-              <div style={{ fontSize: "0.76rem", color: "#64748b" }}>Meridian Financial Group · Workspace</div>
+              <div style={{ fontSize: "0.76rem", color: "#64748b" }}>Mastercard Financial Group · Workspace</div>
             </div>
           </div>
           <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Corporate Email" />
@@ -58,7 +58,7 @@ export default function App() {
               <div className="brand-mark">I3</div>
               <div className="brand-title">Insight360</div>
             </div>
-            <div className="brand-sub">Meridian Financial</div>
+            <div className="brand-sub">Mastercard Financial</div>
           </div>
           <div className="nav-label">Intelligence</div>
           <nav className="nav">
