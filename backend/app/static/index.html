@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Insight360 — Enterprise Intelligence Platform</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root { font-family: Inter, system-ui, -apple-system, sans-serif; color: #0f172a; background: #f1f5f9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; background: #0f172a; color: #fff; padding: 12px 24px; gap: 12px; flex-wrap: wrap; }
+    .brand { font-weight: 700; font-size: 1.15rem; letter-spacing: 0.2px; }
+    .brand span { color: #38bdf8; font-weight: 500; font-size: 0.82rem; margin-left: 8px; }
+    .nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav button { background: transparent; color: #cbd5e1; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 500; }
+    .nav button.active { background: #2563eb; color: #fff; }
+    .btn { background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 500; }
+    .btn.secondary { background: #334155; }
+    .btn.sm { padding: 4px 10px; font-size: 0.78rem; }
+    main { max-width: 1280px; margin: 22px auto; padding: 0 20px; }
+    .card { background: #fff; padding: 18px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 16px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .kpi-card { background: #fff; padding: 16px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .kpi-card span { display: block; font-size: 0.8rem; color: #64748b; margin-bottom: 4px; }
+    .kpi-card strong { font-size: 1.3rem; color: #0f172a; }
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    select, input[type="text"], input[type="password"] { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-top: 8px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; }
+    th { color: #475569; font-weight: 600; background: #f8fafc; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; }
+    .badge.critical { background: #fee2e2; color: #991b1b; }
+    .badge.high { background: #ffedd5; color: #9a3412; }
+    .badge.medium { background: #fef9c3; color: #854d0e; }
+    .badge.low { background: #dcfce7; color: #166534; }
+    .login-wrap { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+    .login-card { width: 360px; display: flex; flex-direction: column; gap: 12px; }
+    .hidden { display: none !important; }
+    .chip { background: #e2e8f0; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; margin: 3px 4px 3px 0; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.8rem; }
+    .error { color: #b91c1c; font-size: 0.88rem; }
+    .answer-box { background: #eff6ff; border-left: 4px solid #2563eb; padding: 12px 14px; border-radius: 6px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div id="login-view" class="login-wrap">
+    <form class="card login-card" id="login-form">
+      <h2 style="margin:0;">Insight360</h2>
+      <p style="margin:0;color:#64748b;font-size:0.9rem;">Meridian Financial Group — Enterprise Intelligence</p>
+      <input type="text" id="email" value="exec@meridian.demo" placeholder="Email" required />
+      <input type="password" id="password" value="insight360-exec" placeholder="Password" required />
+      <div id="login-err" class="error"></div>
+      <button class="btn" type="submit">Sign In</button>
+      <div style="font-size:0.78rem;color:#64748b;">
+        Demo accounts: <code>exec@meridian.demo</code> / <code>insight360-exec</code> or <code>risk@meridian.demo</code> / <code>insight360-risk</code>
+      </div>
+    </form>
+  </div>
+
+  <div id="app-view" class="hidden">
+    <header class="topbar">
+      <div class="brand">Insight360 <span>Meridian Financial Group</span></div>
+      <nav class="nav">
+        <button class="active" data-tab="dashboard">Executive Dashboard</button>
+        <button data-tab="churn">Customer Intelligence</button>
+        <button data-tab="anomalies">Transaction Monitoring</button>
+        <button data-tab="assistant">AI Assistant</button>
+      </nav>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a href="/docs" target="_blank" style="color:#93c5fd;font-size:0.85rem;text-decoration:none;">API Docs</a>
+        <button class="btn secondary sm" id="logout-btn">Sign Out</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- Tab 1: Dashboard -->
+      <section id="tab-dashboard">
+        <div class="toolbar">
+          <h2 style="margin:0;">Executive Analytics Dashboard</h2>
+          <div style="display:flex;gap:8px;">
+            <select id="dash-region">
+              <option value="">All Regions</option>
+              <option value="NA-EAST">NA-EAST</option>
+              <option value="NA-WEST">NA-WEST</option>
+              <option value="EU-CENTRAL">EU-CENTRAL</option>
+              <option value="UK-LON">UK-LON</option>
+              <option value="APAC-SG">APAC-SG</option>
+            </select>
+            <select id="dash-granularity">
+              <option value="month">Monthly</option>
+              <option value="week">Weekly</option>
+              <option value="day">Daily</option>
+            </select>
+            <select id="dash-dimension">
+              <option value="region">Breakdown: Region</option>
+              <option value="product">Breakdown: Product</option>
+              <option value="segment">Breakdown: Segment</option>
+              <option value="channel">Breakdown: Channel</option>
+            </select>
+          </div>
+        </div>
+        <div class="kpi-grid" id="dash-kpis"></div>
+        <div class="charts-grid">
+          <div class="card"><h3 style="margin-top:0;">Gross Transaction Value & Rolling Average</h3><div id="chart-trends" style="height:320px;"></div></div>
+          <div class="card"><h3 style="margin-top:0;">Performance Breakdown</h3><div id="chart-breakdown" style="height:320px;"></div></div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Customer Intelligence -->
+      <section id="tab-churn" class="hidden">
+        <h2 style="margin-top:0;">Predictive Customer Intelligence</h2>
+        <div class="charts-grid">
+          <div class="card"><h3 style="margin-top:0;">Churn Risk by Customer Segment</h3><div id="chart-churn-seg" style="height:300px;"></div></div>
+          <div class="card">
+            <h3 style="margin-top:0;">Threshold Sensitivity Simulator</h3>
+            <label>Classification Threshold: <strong id="th-val">0.50</strong></label>
+            <input type="range" id="th-slider" min="0.15" max="0.85" step="0.05" value="0.50" style="width:100%;margin:12px 0;" />
+            <div class="kpi-grid" id="th-metrics"></div>
+          </div>
+        </div>
+        <div class="card"><h3 style="margin-top:0;">60-Day Fee Revenue Forecast</h3><div id="chart-forecast" style="height:300px;"></div></div>
+        <div class="card">
+          <h3 style="margin-top:0;">Highest-Risk Customers & Top TreeSHAP Drivers</h3>
+          <table>
+            <thead><tr><th>Customer</th><th>Segment</th><th>Region</th><th>Prob</th><th>Band</th><th>Top Drivers</th></tr></thead>
+            <tbody id="churn-table"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab 3: Anomaly Monitoring -->
+      <section id="tab-anomalies" class="hidden">
+        <div class="toolbar">
+          <h2 style="margin:0;">Transaction Anomaly Intelligence</h2>
+          <select id="anom-sev">
+            <option value="">All Severities</option>
+            <option value="Critical">Critical</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+          </select>
+        </div>
+        <div class="kpi-grid" id="anom-kpis"></div>
+        <div class="card">
+          <h3 style="margin-top:0;">Investigation Queue</h3>
+          <table>
+            <thead><tr><th>Alert</th><th>Amount</th><th>Score</th><th>Severity</th><th>Reason Codes</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="anom-table"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab 4: AI Assistant -->
+      <section id="tab-assistant" class="hidden">
+        <h2 style="margin-top:0;">AI Business Intelligence Assistant</h2>
+        <div class="card">
+          <div id="ai-samples"></div>
+          <div style="display:flex;gap:10px;margin-top:10px;">
+            <input type="text" id="ai-question" style="flex:1;" value="Which customer segment has the highest churn risk, and what factors are associated with it?" />
+            <button class="btn" id="ai-ask-btn">Ask Insight360</button>
+          </div>
+        </div>
+        <div id="ai-output" class="card hidden"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let token = localStorage.getItem("insight360_token") || "";
+    const $ = (id) => document.getElementById(id);
+
+    async function api(path, opts = {}) {
+      const res = await fetch("/api/v1" + path, {
+        ...opts,
+        headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}), ...(opts.headers || {}) },
+      });
+      if (res.status === 401) { logout(); throw new Error("Session expired"); }
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail || res.statusText);
+      return res.json();
+    }
+
+    function logout() {
+      token = ""; localStorage.removeItem("insight360_token");
+      $("app-view").classList.add("hidden"); $("login-view").classList.remove("hidden");
+    }
+
+    $("logout-btn").onclick = logout;
+    $("login-form").onsubmit = async (e) => {
+      e.preventDefault(); $("login-err").textContent = "";
+      try {
+        const res = await api("/auth/login", { method: "POST", body: JSON.stringify({ email: $("email").value, password: $("password").value }) });
+        token = res.access_token; localStorage.setItem("insight360_token", token);
+        initApp();
+      } catch (err) { $("login-err").textContent = err.message; }
+    };
+
+    document.querySelectorAll(".nav button").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".nav button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["dashboard", "churn", "anomalies", "assistant"].forEach((t) => $("tab-" + t).classList.toggle("hidden", t !== btn.dataset.tab));
+      };
+    });
+
+    async function loadDashboard() {
+      const reg = $("dash-region").value, gran = $("dash-granularity").value, dim = $("dash-dimension").value;
+      const [ov, tr, br] = await Promise.all([
+        api("/analytics/overview" + (reg ? "?region_code=" + reg : "")),
+        api("/analytics/trends?granularity=" + gran + (reg ? "&region_code=" + reg : "")),
+        api("/analytics/breakdown?dimension=" + dim),
+      ]);
+      $("dash-kpis").innerHTML = [
+        ["Gross Transaction Value", "$" + ov.gross_transaction_value.toLocaleString()],
+        ["Fee Revenue", "$" + ov.total_fee_revenue.toLocaleString()],
+        ["Total Transactions", ov.total_transactions.toLocaleString()],
+        ["Active Customers", ov.active_customers.toLocaleString()],
+        ["Exception Rate", ov.exception_rate_pct + "%"],
+      ].map(([k, v]) => `<div class="kpi-card"><span>${k}</span><strong>${v}</strong></div>`).join("");
+
+      Plotly.newPlot("chart-trends", [
+        { x: tr.map((d) => d.period), y: tr.map((d) => d.gtv), type: "bar", name: "GTV ($)", marker: { color: "#2563eb" } },
+        { x: tr.map((d) => d.period), y: tr.map((d) => d.rolling_3p_gtv), type: "scatter", mode: "lines+markers", name: "3P Rolling Avg", line: { color: "#10b981", width: 2.5 } },
+      ], { margin: { t: 10, b: 40, l: 55, r: 15 } }, { responsive: true });
+
+      Plotly.newPlot("chart-breakdown", [
+        { x: br.map((b) => b.gtv), y: br.map((b) => b.label), type: "bar", orientation: "h", marker: { color: "#4f46e5" } },
+      ], { margin: { t: 10, b: 35, l: 145, r: 15 } }, { responsive: true });
+    }
+
+    async function loadChurn() {
+      const [sum, custs, fc, sim] = await Promise.all([
+        api("/intelligence/churn/summary"),
+        api("/intelligence/churn/customers?limit=15"),
+        api("/intelligence/forecast?horizon_days=60"),
+        api("/intelligence/churn/simulate-threshold", { method: "POST", body: JSON.stringify({ threshold: 0.5 }) }),
+      ]);
+      Plotly.newPlot("chart-churn-seg", [{
+        x: sum.segment_risk.map((s) => s.segment),
+        y: sum.segment_risk.map((s) => +(s.avg_churn_probability * 100).toFixed(2)),
+        type: "bar", marker: { color: "#dc2626" },
+      }], { yaxis: { title: "Avg Churn Prob (%)" }, margin: { t: 10, b: 40, l: 50, r: 15 } }, { responsive: true });
+
+      renderSim(sim);
+      Plotly.newPlot("chart-forecast", [
+        { x: fc.history.map((h) => h.date), y: fc.history.map((h) => h.revenue), type: "scatter", mode: "lines", name: "Historical", line: { color: "#1e293b" } },
+        { x: fc.forecast.map((f) => f.date), y: fc.forecast.map((f) => f.predicted_revenue), type: "scatter", mode: "lines", name: "Forecast", line: { color: "#2563eb", dash: "dash" } },
+      ], { margin: { t: 10, b: 40, l: 50, r: 15 } }, { responsive: true });
+
+      $("churn-table").innerHTML = custs.map((c) => `
+        <tr>
+          <td>${c.external_ref}</td><td>${c.segment}</td><td>${c.region_name}</td>
+          <td>${(c.churn_probability * 100).toFixed(1)}%</td>
+          <td><span class="badge ${c.risk_band.toLowerCase()}">${c.risk_band}</span></td>
+          <td>${c.top_drivers.map((d) => `${d.feature} (${d.impact > 0 ? "+" : ""}${d.impact})`).join(", ")}</td>
+        </tr>`).join("");
+    }
+
+    function renderSim(sim) {
+      $("th-metrics").innerHTML = `
+        <div class="kpi-card"><span>Flagged Customers</span><strong>${sim.flagged_customers} (${sim.flagged_pct}%)</strong></div>
+        <div class="kpi-card"><span>Est. Outreach Cost</span><strong>$${sim.estimated_outreach_cost.toLocaleString()}</strong></div>
+        <div class="kpi-card"><span>Val Precision / Recall</span><strong>${sim.validation_precision ?? "-"} / ${sim.validation_recall ?? "-"}</strong></div>`;
+    }
+
+    $("th-slider").oninput = async (e) => {
+      const val = parseFloat(e.target.value);
+      $("th-val").textContent = val.toFixed(2);
+      renderSim(await api("/intelligence/churn/simulate-threshold", { method: "POST", body: JSON.stringify({ threshold: val }) }));
+    };
+
+    async function loadAnomalies() {
+      const sev = $("anom-sev").value;
+      const [sum, alerts] = await Promise.all([api("/anomalies/summary"), api("/anomalies/alerts?limit=25" + (sev ? "&severity=" + sev : ""))]);
+      const xgb = sum.benchmark_metrics?.xgboost || {};
+      $("anom-kpis").innerHTML = [
+        ["Open Alerts", sum.open_alerts],
+        ["Flagged Exposure", "$" + sum.total_flagged_exposure.toLocaleString()],
+        ["XGBoost PR-AUC / F1", `${xgb.pr_auc ?? "-"} / ${xgb.f1 ?? "-"}`],
+        ["XGBoost False Pos Rate", xgb.false_positive_rate ?? "-"],
+      ].map(([k, v]) => `<div class="kpi-card"><span>${k}</span><strong>${v}</strong></div>`).join("");
+
+      $("anom-table").innerHTML = alerts.map((a) => `
+        <tr>
+          <td>#${a.alert_id} (${a.customer_ref || "N/A"})</td>
+          <td>$${a.amount.toLocaleString()}</td><td>${a.anomaly_score.toFixed(3)}</td>
+          <td><span class="badge ${a.severity.toLowerCase()}">${a.severity}</span></td>
+          <td>${a.reason_codes.map((r) => r.detail).join("; ")}</td>
+          <td>${a.review_status}</td>
+          <td>
+            <button class="btn sm" onclick="reviewAlert(${a.alert_id}, 'confirmed_fraud')">Confirm</button>
+            <button class="btn secondary sm" onclick="reviewAlert(${a.alert_id}, 'false_positive')">False Pos</button>
+          </td>
+        </tr>`).join("");
+    }
+
+    window.reviewAlert = async (id, status) => {
+      await api(`/anomalies/alerts/${id}`, { method: "PATCH", body: JSON.stringify({ review_status: status, reviewer_notes: "Reviewed in UI" }) });
+      loadAnomalies();
+    };
+
+    const SAMPLES = [
+      "Which customer segment has the highest churn risk, and what factors are associated with it?",
+      "Compare transaction volume and revenue by region.",
+      "Summarize open transaction anomaly alerts by severity.",
+      "Which product line generates the highest fee revenue?",
+    ];
+    $("ai-samples").innerHTML = SAMPLES.map((q) => `<button class="chip" onclick="askAI('${q.replace(/'/g, "\\'")}')">${q}</button>`).join("");
+    window.askAI = async (q) => {
+      $("ai-question").value = q;
+      $("ai-ask-btn").disabled = true; $("ai-ask-btn").textContent = "Analyzing...";
+      try {
+        const res = await api("/assistant/query", { method: "POST", body: JSON.stringify({ question: q }) });
+        const tableHtml = res.rows.length ? `<table><thead><tr>${res.columns.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${res.rows.map((r) => `<tr>${res.columns.map((c) => `<td>${r[c] ?? ""}</td>`).join("")}</tr>`).join("")}</tbody></table>` : "";
+        $("ai-output").innerHTML = `
+          <div style="font-size:0.82rem;color:#64748b;margin-bottom:8px;">Intent: <strong>${res.intent}</strong> | Sources: ${res.engine_sources.join(", ")} | Latency: ${res.latency_ms} ms</div>
+          <div class="answer-box">${res.answer}</div>
+          ${res.sql_executed ? `<details open style="margin-top:12px;"><summary style="cursor:pointer;font-weight:600;">Executed Read-Only SQL (AST Validated)</summary><pre>${res.sql_executed}</pre></details>` : ""}
+          ${tableHtml}`;
+        $("ai-output").classList.remove("hidden");
+      } finally {
+        $("ai-ask-btn").disabled = false; $("ai-ask-btn").textContent = "Ask Insight360";
+      }
+    };
+    $("ai-ask-btn").onclick = () => askAI($("ai-question").value);
+
+    $("dash-region").onchange = loadDashboard;
+    $("dash-granularity").onchange = loadDashboard;
+    $("dash-dimension").onchange = loadDashboard;
+    $("anom-sev").onchange = loadAnomalies;
+
+    async function initApp() {
+      $("login-view").classList.add("hidden"); $("app-view").classList.remove("hidden");
+      await Promise.all([loadDashboard(), loadChurn(), loadAnomalies()]);
+    }
+    if (token) initApp().catch(() => logout());
+  </script>
+</body>
+</html>

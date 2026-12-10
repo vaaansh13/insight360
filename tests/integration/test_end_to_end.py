@@ -52,6 +52,10 @@ def _auth_header(client: TestClient) -> dict:
 
 
 def test_health_and_auth_guard(seeded_client: TestClient):
+    ui = seeded_client.get("/")
+    assert ui.status_code == 200
+    assert "Insight360" in ui.text
+
     h = seeded_client.get("/api/v1/health")
     assert h.status_code == 200
     assert h.json()["rw_db_connected"] is True
